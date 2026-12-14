@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.6.37] 2026-11-19
+## [0.6.37] 2026-12-14
+
+### Added
+
+- Now runtime manifest of resources supports storage of width, height and format for textures
 
 ### Fixed
 

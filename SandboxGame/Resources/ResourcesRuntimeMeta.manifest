@@ -42,7 +42,10 @@ resources_meta_collection:
       filter_type: FT_BILINEAR
       id: DefaultResources/Textures/Sky/Rayleigh_LUT.exr
       mips_count: 0
-      mips_enabled: 0
+      mips_enabled: 0      
+      width: 64
+      height: 64
+      format: FT_FLOAT4
       type_id: 308810324
   - resource_meta: 
       address_mode: AMT_CLAMP
@@ -50,6 +53,9 @@ resources_meta_collection:
       id: DefaultResources/Textures/Sky/Mie_LUT.exr
       mips_count: 0
       mips_enabled: 0
+      width: 64
+      height: 64
+      format: FT_FLOAT4
       type_id: 308810324
   - resource_meta: 
       address_mode: AMT_WRAP

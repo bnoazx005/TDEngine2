@@ -21,6 +21,9 @@ namespace TDEngine2
 {
 	struct TTextureParametersArchiveKeys
 	{
+		static const std::string mWidthKeyId;
+		static const std::string mHeightKeyId;
+		static const std::string mFormatKeyId;
 		static const std::string mFilterTypeKeyId;
 		static const std::string mAddressModeKeyId;
 		static const std::string mMipMapsEnabledKeyId;
@@ -28,6 +31,9 @@ namespace TDEngine2
 		static const std::string mSamplesCountKeyId;
 	};
 
+	const std::string TTextureParametersArchiveKeys::mWidthKeyId = "width";
+	const std::string TTextureParametersArchiveKeys::mHeightKeyId = "height";
+	const std::string TTextureParametersArchiveKeys::mFormatKeyId = "format";
 	const std::string TTextureParametersArchiveKeys::mFilterTypeKeyId = "filter_type";
 	const std::string TTextureParametersArchiveKeys::mAddressModeKeyId = "address_mode";
 	const std::string TTextureParametersArchiveKeys::mMipMapsEnabledKeyId = "mips_enabled";
@@ -46,6 +52,11 @@ namespace TDEngine2
 
 	E_RESULT_CODE TTexture2DParameters::Load(IArchiveReader* pReader)
 	{
+		mWidth  = pReader->GetUInt32(TTextureParametersArchiveKeys::mWidthKeyId, 2);
+		mHeight = pReader->GetUInt32(TTextureParametersArchiveKeys::mHeightKeyId, 2);
+		
+		mFormat = Meta::EnumTrait<E_FORMAT_TYPE>::FromString(pReader->GetString(TTextureParametersArchiveKeys::mFormatKeyId, TDE2_STRINGIFY(FT_UNKNOWN)));
+
 		mTexSamplerDesc.mFilteringType = Meta::EnumTrait<E_TEXTURE_FILTER_TYPE>::FromString(pReader->GetString(TTextureParametersArchiveKeys::mFilterTypeKeyId));
 		
 		mTexSamplerDesc.mUAddressMode = Meta::EnumTrait<E_ADDRESS_MODE_TYPE>::FromString(pReader->GetString(TTextureParametersArchiveKeys::mAddressModeKeyId));
@@ -63,6 +74,11 @@ namespace TDEngine2
 	E_RESULT_CODE TTexture2DParameters::Save(IArchiveWriter* pWriter)
 	{
 		pWriter->SetUInt32("type_id", static_cast<U32>(TDE2_TYPE_ID(TTexture2DParameters)));
+
+		pWriter->SetUInt32(TTextureParametersArchiveKeys::mWidthKeyId, mWidth);
+		pWriter->SetUInt32(TTextureParametersArchiveKeys::mHeightKeyId, mHeight);
+
+		pWriter->SetString(TTextureParametersArchiveKeys::mFormatKeyId, Meta::EnumTrait<E_FORMAT_TYPE>::ToString(mFormat));
 
 		pWriter->SetString(TTextureParametersArchiveKeys::mFilterTypeKeyId, Meta::EnumTrait<E_TEXTURE_FILTER_TYPE>::ToString(mTexSamplerDesc.mFilteringType));
 		pWriter->SetString(TTextureParametersArchiveKeys::mAddressModeKeyId, Meta::EnumTrait<E_ADDRESS_MODE_TYPE>::ToString(mTexSamplerDesc.mUAddressMode));
@@ -552,13 +568,26 @@ namespace TDEngine2
 	IResource* CBaseTexture2DFactory::CreateDefault(const std::string& name, const TBaseResourceParameters& params) const
 	{
 		E_RESULT_CODE result = RC_OK;
-
+				
 		const static TTexture2DParameters defaultTextureParams{ 2, 2, FT_NORM_UBYTE4, 1, 1, 0 };
 
 		TTexture2DParameters overridenParams = defaultTextureParams;
 		overridenParams.mLoadingPolicy = params.mLoadingPolicy;
 
-		// create blank texture, which sizes equals to 2 x 2 pixels of RGBA format
+		if (auto pResourceMeta = mpResourceManager->GetResourceMeta(name))
+		{
+			const TTexture2DParameters* pTextureMeta = dynamic_cast<const TTexture2DParameters*>(pResourceMeta);
+
+			overridenParams.mWidth  = pTextureMeta->mWidth;
+			overridenParams.mHeight = pTextureMeta->mHeight;
+
+			if (pTextureMeta->mFormat != E_FORMAT_TYPE::FT_UNKNOWN)
+			{
+				overridenParams.mFormat = pTextureMeta->mFormat;
+			}
+		}
+
+		// create blank texture, which sizes equals to 2 x 2 pixels of RGBA format if there is no meta for the given name
 		return dynamic_cast<IResource*>(CreateTexture2D(mpResourceManager, mpGraphicsContext, name, overridenParams, result));
 	}
 
