@@ -627,6 +627,13 @@ namespace TDEngine2
 			return result;
 		}
 
+#if TDE2_EDITORS_ENABLED
+		if (RC_OK != (result = pFileSystem->MountPhysicalPath(pFileSystem->CombinePath(CProjectSettings::Get()->mCommonSettings.mBaseResourcesPath, "Editor/"), "DefaultEditorResources/")))
+		{
+			return result;
+		}
+#endif
+
 		/// \note Register user's defined aliases for paths
 		for (auto&& currUserMountDirectory : CProjectSettings::Get()->mCommonSettings.mAdditionalMountedDirectories)
 		{
