@@ -36,6 +36,7 @@
 #include "../../include/editor/IEditorsManager.h"
 #include "../../include/editor/CPerfProfiler.h"
 #include "../../include/editor/CMemoryProfiler.h"
+#include "../../include/editor/CEditorSettings.h"
 #endif
 
 #include <cstring>
@@ -123,7 +124,12 @@ namespace TDEngine2
 
 		if (auto pMainScene = pSceneManager->GetScene(MainScene).Get())
 		{
-			CEntity* pEditorCamera = pMainScene->CreateEditorCamera(static_cast<F32>(pWindowSystem->GetWidth() / pWindowSystem->GetHeight()), 0.5f * CMathConstants::Pi);
+			const auto& editorCameraSettings = CEditorSettings::Get()->mCameraSettings;
+
+			CEntity* pEditorCamera = pMainScene->CreateEditorCamera(
+				editorCameraSettings.mType, 
+				editorCameraSettings.mParams.x, 
+				editorCameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE ? static_cast<F32>(pWindowSystem->GetWidth() / pWindowSystem->GetHeight()) : editorCameraSettings.mParams.y);
 
 			if (auto pCamerasContextEntity = pWorld->FindEntity(pWorld->FindEntityWithUniqueComponent<CCamerasContextComponent>()))
 			{

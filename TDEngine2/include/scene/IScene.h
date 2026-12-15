@@ -133,6 +133,7 @@ namespace TDEngine2
 
 #if TDE2_EDITORS_ENABLED
 			TDE2_API virtual CEntity* CreateEditorCamera(F32 aspect, F32 fov) = 0;
+			TDE2_API virtual CEntity* CreateEditorCamera(E_CAMERA_PROJECTION_TYPE cameraType, F32 param0, F32 param1) = 0;
 #endif
 
 			TDE2_API virtual CEntity* CreateCamera(const std::string& id, E_CAMERA_PROJECTION_TYPE cameraType, const TCameraComponentData& params) = 0;

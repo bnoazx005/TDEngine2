@@ -152,6 +152,7 @@ namespace TDEngine2
 
 #if TDE2_EDITORS_ENABLED
 			TDE2_API CEntity* CreateEditorCamera(F32 aspect, F32 fov) override;
+			TDE2_API CEntity* CreateEditorCamera(E_CAMERA_PROJECTION_TYPE cameraType, F32 param0, F32 param1) override;
 #endif
 
 			TDE2_API CEntity* CreateCamera(const std::string& id, E_CAMERA_PROJECTION_TYPE cameraType, const TCameraComponentData& params) override;

@@ -32,6 +32,9 @@ namespace TDEngine2
 		struct TCameraSettingsKeys
 		{
 			static const std::string mTypeKeyId;
+			static const std::string mFieldOfViewKeyId;
+			static const std::string mOrthoWidthKeyId;
+			static const std::string mOrthoHeightKeyId;
 		};
 	};
 
@@ -50,6 +53,9 @@ namespace TDEngine2
 	const std::string TEditorSettingsArchiveKeys::TProfilerSettingsKeys::mIsCollectStartupProfileDataEnabledKeyId = "collect-startup-profiler-data";
 
 	const std::string TEditorSettingsArchiveKeys::TCameraSettingsKeys::mTypeKeyId = "projection-type";
+	const std::string TEditorSettingsArchiveKeys::TCameraSettingsKeys::mFieldOfViewKeyId = "fov";
+	const std::string TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoWidthKeyId = "ortho-width";
+	const std::string TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoHeightKeyId = "ortho-height";
 
 	CEditorSettings::CEditorSettings():
 		CBaseObject()
@@ -102,6 +108,16 @@ namespace TDEngine2
 		result = result | pFileReader->BeginGroup(TEditorSettingsArchiveKeys::mCameraSettingsGroupId);
 		{
 			cameraSettings.mType = Meta::EnumTrait<E_CAMERA_PROJECTION_TYPE>::FromString(pFileReader->GetString(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mTypeKeyId, TDE2_STRINGIFY(PERSPECTIVE)));
+
+			cameraSettings.mParams = TVector2
+			{
+				cameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE 
+					? pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mFieldOfViewKeyId, CMathConstants::Pi * 0.5f)
+					: pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoHeightKeyId, 10.0f),
+				cameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE 
+					? 1.0f 
+					: pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoHeightKeyId, 10.0f),
+			};
 		}
 		result = result | pFileReader->EndGroup();
 

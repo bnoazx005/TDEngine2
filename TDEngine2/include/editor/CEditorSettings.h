@@ -59,7 +59,8 @@ namespace TDEngine2
 
 			struct TEditorCameraSettings
 			{
-				E_CAMERA_PROJECTION_TYPE mType;
+				E_CAMERA_PROJECTION_TYPE mType = E_CAMERA_PROJECTION_TYPE::PERSPECTIVE;
+				TVector2                 mParams = TVector2{ CMathConstants::Pi * 0.5f, 1.0f }; // For ortho camera contains width/height, for perspective one contains fov and aspect
 			} mCameraSettings{};
 	};
 }

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A new virtual path for editor resources "DefaultEditorResources/" was provided.
 
+- The API of **IScene** was extended with new CreateEditorCamera overloading.
+
 ### Fixed
 
 - **CComponentsManager::FindEntitiesWithAny** behaviour for entities with partial set of components was fixed.

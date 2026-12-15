@@ -1,2 +1,8 @@
 meta:
   resource-type: editor-settings
+
+camera-settings:
+  projection-type: PERSPECTIVE
+  fov: 1.57079632679
+  ortho-width: 10
+  ortho-height: 10

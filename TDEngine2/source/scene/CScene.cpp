@@ -160,7 +160,7 @@ namespace TDEngine2
 
 		pWriter->SetString("name", mName);
 		pWriter->SetUInt32("version", mAssetVersionId); // unused for now
-		
+
 		// \note Write down the properties
 		pWriter->BeginGroup("scene_properties");
 		{
@@ -238,9 +238,9 @@ namespace TDEngine2
 
 		/// \note Destroy can remove all the child entities so we should check all entities of the scene
 		mEntities.erase(std::remove_if(mEntities.begin(), mEntities.end(), [this, entityIdToRemove = id](const TEntityId& entityId)
-		{
-			return entityIdToRemove == entityId || !mpWorld->FindEntity(entityId);
-		}), mEntities.cend());
+			{
+				return entityIdToRemove == entityId || !mpWorld->FindEntity(entityId);
+			}), mEntities.cend());
 
 		for (auto it = mRegisteredEntities.begin(); it != mRegisteredEntities.end();)
 		{
@@ -265,7 +265,7 @@ namespace TDEngine2
 		{
 			TDirectionalLightComponentData& dirLightData = pDirectionLightComponent->GetData();
 
-			dirLightData.mColor     = tint;
+			dirLightData.mColor = tint;
 			dirLightData.mIntensity = intensity;
 		}
 
@@ -280,9 +280,9 @@ namespace TDEngine2
 		{
 			TPointLightComponentData& pointLightData = pPointLight->GetData();
 
-			pointLightData.mColor     = tint;
+			pointLightData.mColor = tint;
 			pointLightData.mIntensity = intensity;
-			pointLightData.mRange     = range;
+			pointLightData.mRange = range;
 		}
 
 		return pPointLightEntity;
@@ -296,7 +296,7 @@ namespace TDEngine2
 		{
 			TSpotLightComponentData& spotLightData = pSpotLight->GetData();
 
-			spotLightData.mColor     = tint;
+			spotLightData.mColor = tint;
 			spotLightData.mIntensity = intensity;
 			spotLightData.mConeAngle = angle;
 		}
@@ -360,15 +360,20 @@ namespace TDEngine2
 
 	CEntity* CScene::CreateEditorCamera(F32 aspect, F32 fov)
 	{
+		return CreateEditorCamera(E_CAMERA_PROJECTION_TYPE::PERSPECTIVE, fov, aspect);
+	}
+
+	CEntity* CScene::CreateEditorCamera(E_CAMERA_PROJECTION_TYPE cameraType, F32 param0, F32 param1)
+	{
 		CEntity* pEditorCameraEntity = mpWorld->CreateEntity("EditorCamera");
 
 		if (auto pCamera = pEditorCameraEntity->AddComponent<CCamera>())
 		{
 			TCameraComponentData& cameraData = pCamera->GetData();
 
-			cameraData.mParams = TVector2{ fov, aspect };
-			cameraData.mType = E_CAMERA_PROJECTION_TYPE::PERSPECTIVE;
-		}		
+			cameraData.mParams = TVector2{ param0, param1 };
+			cameraData.mType   = cameraType;
+		}
 
 		pEditorCameraEntity->AddComponent<CEditorCamera>();
 
