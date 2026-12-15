@@ -8,6 +8,7 @@
 
 
 #include "../core/CBaseObject.h"
+#include "../graphics/ICamera.h"
 
 
 #if TDE2_EDITORS_ENABLED
@@ -49,13 +50,17 @@ namespace TDEngine2
 				F32  mSnapGridCellSize = 20.0f;
 				F32  mGuidelinesDisplayThreshold = 20.0f;
 				F32  mSnapDistance = 5.0f;
-
-			} mLevelEditorSettings;
+			} mLevelEditorSettings{};
 
 			struct TProfilerSettings
 			{
 				bool mIsCollectStartupProfileDataEnabled = false;
-			} mProfilerSettings;
+			} mProfilerSettings{};
+
+			struct TEditorCameraSettings
+			{
+				E_CAMERA_PROJECTION_TYPE mType;
+			} mCameraSettings{};
 	};
 }
 

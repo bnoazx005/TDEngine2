@@ -103,7 +103,8 @@ namespace TDEngine2
 #if TDE2_EDITORS_ENABLED
 
 		/// \note Load editor's settings
-		if (auto loadEditorSettingsFile = mpFileSystemInstance->Open<IYAMLFileReader>("EditorPrefs.settings", false))
+		if (auto loadEditorSettingsFile = mpFileSystemInstance->Open<IYAMLFileReader>(
+			mpFileSystemInstance->CombinePath(mpFileSystemInstance->CombinePath(CProjectSettings::Get()->mCommonSettings.mBaseResourcesPath, "Editor/"), "EditorPrefs.settings"), false))
 		{
 			if (RC_OK != (result = CEditorSettings::Get()->Init(mpFileSystemInstance->Get<IYAMLFileReader>(loadEditorSettingsFile.Get()))))
 			{

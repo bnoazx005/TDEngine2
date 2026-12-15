@@ -1,5 +1,7 @@
 #include "../../include/editor/CEditorSettings.h"
 #include "../../include/core/IFile.h"
+#define META_EXPORT_GRAPHICS_SECTION
+#include "../../include/metadata.h"
 
 
 #if TDE2_EDITORS_ENABLED
@@ -11,6 +13,7 @@ namespace TDEngine2
 		static const std::string mMetaGroupId;
 		static const std::string mLevelEditorSettingsGroupId;
 		static const std::string mProfilerSettingsGroupId;
+		static const std::string mCameraSettingsGroupId;
 		
 		struct TLevelEditorSettingsKeys
 		{
@@ -25,20 +28,28 @@ namespace TDEngine2
 		{
 			static const std::string mIsCollectStartupProfileDataEnabledKeyId;
 		};
+
+		struct TCameraSettingsKeys
+		{
+			static const std::string mTypeKeyId;
+		};
 	};
 
 
-	const std::string TEditorSettingsArchiveKeys::mLevelEditorSettingsGroupId = "level_editor_settings";
-	const std::string TEditorSettingsArchiveKeys::mProfilerSettingsGroupId = "profiler_settings";
+	const std::string TEditorSettingsArchiveKeys::mLevelEditorSettingsGroupId = "level-editor-settings";
+	const std::string TEditorSettingsArchiveKeys::mProfilerSettingsGroupId = "profiler-settings";
+	const std::string TEditorSettingsArchiveKeys::mCameraSettingsGroupId = "camera-settings";
 	const std::string TEditorSettingsArchiveKeys::mMetaGroupId = "meta";
 
-	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mIsGridSnapEnabledKeyId = "is_grid_snap_enabled";
-	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mSnapGridCellSizeKeyId = "snap_grid_cell_size";
-	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mIsGuidelinesSnapEnabledKeyId = "is_guidelines_snap_enabled";
-	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mGuidelinesDisplayThresholdKeyId = "guidelines_display_threshold";
-	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mSnapDistanceKeyId = "snap_distance";
+	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mIsGridSnapEnabledKeyId = "is-grid-snap-enabled";
+	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mSnapGridCellSizeKeyId = "snap-grid-cell-size";
+	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mIsGuidelinesSnapEnabledKeyId = "is_guidelines-snap-enabled";
+	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mGuidelinesDisplayThresholdKeyId = "guidelines-display-threshold";
+	const std::string TEditorSettingsArchiveKeys::TLevelEditorSettingsKeys::mSnapDistanceKeyId = "snap-distance";
 
-	const std::string TEditorSettingsArchiveKeys::TProfilerSettingsKeys::mIsCollectStartupProfileDataEnabledKeyId = "collect_startup_profiler_data";
+	const std::string TEditorSettingsArchiveKeys::TProfilerSettingsKeys::mIsCollectStartupProfileDataEnabledKeyId = "collect-startup-profiler-data";
+
+	const std::string TEditorSettingsArchiveKeys::TCameraSettingsKeys::mTypeKeyId = "projection-type";
 
 	CEditorSettings::CEditorSettings():
 		CBaseObject()
@@ -82,6 +93,22 @@ namespace TDEngine2
 	}
 
 
+	static E_RESULT_CODE LoadCameraSettings(IArchiveReader* pFileReader, CEditorSettings& editorSettings)
+	{
+		E_RESULT_CODE result = RC_OK;
+
+		auto& cameraSettings = editorSettings.mCameraSettings;
+
+		result = result | pFileReader->BeginGroup(TEditorSettingsArchiveKeys::mCameraSettingsGroupId);
+		{
+			cameraSettings.mType = Meta::EnumTrait<E_CAMERA_PROJECTION_TYPE>::FromString(pFileReader->GetString(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mTypeKeyId, TDE2_STRINGIFY(PERSPECTIVE)));
+		}
+		result = result | pFileReader->EndGroup();
+
+		return result;
+	}
+
+
 	E_RESULT_CODE CEditorSettings::Init(IArchiveReader* pFileReader)
 	{
 		if (!pFileReader)
@@ -102,6 +129,7 @@ namespace TDEngine2
 
 		result = result | LoadLevelEditorSettings(pFileReader, *this);
 		result = result | LoadProfilerSettings(pFileReader, *this);
+		result = result | LoadCameraSettings(pFileReader, *this);
 		
 		return RC_OK;
 	}
