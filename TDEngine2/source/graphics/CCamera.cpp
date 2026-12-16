@@ -123,6 +123,11 @@ namespace TDEngine2
 		return id;
 	}
 
+	E_CAMERA_PROJECTION_TYPE CCamera::GetProjectionType() const
+	{
+		return mData.mType;
+	}
+
 
 	IComponent* CreateCamera(E_RESULT_CODE& result)
 	{

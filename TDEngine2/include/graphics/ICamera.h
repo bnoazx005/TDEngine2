@@ -154,6 +154,8 @@ namespace TDEngine2
 			*/
 
 			TDE2_API virtual F32 GetAspect() const = 0;
+
+			TDE2_API virtual E_CAMERA_PROJECTION_TYPE GetProjectionType() const = 0;
 		protected:
 			DECLARE_INTERFACE_PROTECTED_MEMBERS(ICamera)
 	};

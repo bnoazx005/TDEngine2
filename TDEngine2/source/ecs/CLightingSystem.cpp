@@ -230,7 +230,25 @@ namespace TDEngine2
 
 		auto&& ndcBox = pGraphicsContext->GetContextInfo().mNDCBox;
 
-		auto&& invViewProj = Inverse(pGraphicsContext->CalcPerspectiveMatrix(pActiveCamera->GetFOV(), pActiveCamera->GetAspect(), zn, zf) * pActiveCamera->GetViewMatrix());
+		TMatrix4 invViewProj{};
+
+		switch (pActiveCamera->GetProjectionType())
+		{
+			case E_CAMERA_PROJECTION_TYPE::PERSPECTIVE:
+				invViewProj = pGraphicsContext->CalcPerspectiveMatrix(pActiveCamera->GetFOV(), pActiveCamera->GetAspect(), zn, zf);
+				break;
+
+			case E_CAMERA_PROJECTION_TYPE::ORTHOGRAPHIC:
+			{
+				const F32 halfWidth  = pActiveCamera->GetWidth() * 0.5f;
+				const F32 halfHeight = pActiveCamera->GetHeight() * 0.5f;
+
+				invViewProj = pGraphicsContext->CalcOrthographicMatrix(-halfWidth, halfHeight, halfWidth, -halfHeight, zn, zf);
+			}
+				break;
+		}
+
+		invViewProj = Inverse(invViewProj * pActiveCamera->GetViewMatrix());
 
 		std::array<TVector4, 8> frustumVertices
 		{

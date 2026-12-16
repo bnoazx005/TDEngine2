@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.6.37] 2026-12-15
+## [0.6.37] 2026-12-17
 
 ### Added
 
@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new virtual path for editor resources "DefaultEditorResources/" was provided.
 
 - The API of **IScene** was extended with new CreateEditorCamera overloading.
+
+- The API of **ICamera** was extended with a new public method GetProjectionType() const.
+
+- An initial orthographic camera projection support for an editor camera was provided. 
 
 ### Fixed
 

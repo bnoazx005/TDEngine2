@@ -176,6 +176,8 @@ namespace TDEngine2
 			*/
 
 			TDE2_API const std::string& GetTypeName() const override;
+
+			TDE2_API E_CAMERA_PROJECTION_TYPE GetProjectionType() const override;
 		protected:
 			DECLARE_INTERFACE_IMPL_PROTECTED_MEMBERS(CCamera)
 		private:
