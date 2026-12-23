@@ -656,17 +656,7 @@ namespace TDEngine2
 
 					case E_CAMERA_PROJECTION_TYPE::ORTHOGRAPHIC:
 						{
-							/// \note Width
-							{
-								F32 width = camera.GetWidth();
-
-								imguiContext.BeginHorizontal();
-								imguiContext.Label("Width: ");
-								imguiContext.FloatField("##Width", width, [&cameraData, &width] { cameraData.mParams.x = width; });
-								imguiContext.EndHorizontal();
-							}
-
-							/// \note Height
+							/// \note Width is derived from the camera's height and the viewport's aspect ratio
 							{
 								F32 height = camera.GetHeight();
 

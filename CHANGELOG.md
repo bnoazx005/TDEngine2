@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.6.37] 2026-12-17
+## [0.6.37] 2026-12-23
 
 ### Added
 
@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An initial orthographic camera projection support for an editor camera was provided. 
 
+### Changed
+
+- The editor camera's inspector now exposes only the height for orthographic projection, the width is derived from the viewport's aspect ratio.
+
 ### Fixed
 
 - **CComponentsManager::FindEntitiesWithAny** behaviour for entities with partial set of components was fixed.
@@ -28,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CPhysics3DSystem** work was fixed.
 
 - Incorrect UI elements rendering was fixed.
+
+- Loading of the **ortho-width** editor setting was fixed, previously **ortho-height** was read twice.
+
+- **OrthographicProj** with the `isDepthless` flag now projects vertices onto a constant Z value instead of scaling the input depth.
+
+- Orthographic cameras now derive their horizontal extent from the height and the viewport's aspect ratio, which fixes image stretching after window resizing.
 
 ## [0.6.36] 2026-11-12
 

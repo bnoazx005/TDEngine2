@@ -113,7 +113,7 @@ namespace TDEngine2
 			{
 				cameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE 
 					? pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mFieldOfViewKeyId, CMathConstants::Pi * 0.5f)
-					: pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoHeightKeyId, 10.0f),
+					: pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoWidthKeyId, 10.0f),
 				cameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE 
 					? 1.0f 
 					: pFileReader->GetFloat(TEditorSettingsArchiveKeys::TCameraSettingsKeys::mOrthoHeightKeyId, 10.0f),

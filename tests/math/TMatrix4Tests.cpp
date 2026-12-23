@@ -125,3 +125,89 @@ TEST_CASE("TMatrix4 Tests")
 		}
 	}
 }
+
+
+TEST_CASE("OrthographicProjection Tests")
+{
+	SECTION("TestOrthographicProj_NearAndFarPlanesAreMappedToNDCBounds")
+	{
+		const F32 zn = 0.1f;
+		const F32 zf = 100.5f;
+
+		const std::tuple<F32, F32> ndcRanges[]
+		{
+			{ 0.0f, 1.0f },
+			{ -1.0f, 1.0f },
+		};
+
+		for (auto&& currRange : ndcRanges)
+		{
+			const F32 zNDCMin = std::get<0>(currRange);
+			const F32 zNDCMax = std::get<1>(currRange);
+
+			const TMatrix4 proj = OrthographicProj(-4.0f, 3.0f, 4.0f, -3.0f, zn, zf, zNDCMin, zNDCMax, -1.0f);
+
+			const TVector4 nearPoint = proj * TVector4(0.0f, 0.0f, zn, 1.0f);
+			const TVector4 farPoint  = proj * TVector4(0.0f, 0.0f, zf, 1.0f);
+			const TVector4 midPoint  = proj * TVector4(0.0f, 0.0f, 0.5f * (zn + zf), 1.0f);
+
+			REQUIRE(CMathUtils::Abs(nearPoint.z - zNDCMin) < 1e-4f);
+			REQUIRE(CMathUtils::Abs(farPoint.z - zNDCMax) < 1e-4f);
+			REQUIRE(CMathUtils::Abs(midPoint.z - 0.5f * (zNDCMin + zNDCMax)) < 1e-4f);
+
+			REQUIRE(CMathUtils::Abs(nearPoint.w - 1.0f) < 1e-4f);
+			REQUIRE(CMathUtils::Abs(farPoint.w - 1.0f) < 1e-4f);
+		}
+	}
+
+	SECTION("TestOrthographicProj_AsymmetricBoundsAndNonSquareExtents_MapCornersToNDCEdges")
+	{
+		const F32 left = -2.0f;
+		const F32 right = 6.0f;
+		const F32 bottom = -1.0f;
+		const F32 top = 3.0f;
+		const F32 zn = 0.1f;
+		const F32 zf = 50.0f;
+
+		const TMatrix4 proj = OrthographicProj(left, top, right, bottom, zn, zf, 0.0f, 1.0f, -1.0f);
+
+		const F32 width = right - left;   ///< 8.0f
+		const F32 height = top - bottom;  ///< 4.0f
+
+		REQUIRE(CMathUtils::Abs(proj.m[0][0] - 2.0f / width) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(proj.m[1][1] - 2.0f / height) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(proj.m[0][0] - proj.m[1][1]) > 1e-3f); ///< Non-square extents must produce different X/Y scales
+
+		const TVector4 leftTop = proj * TVector4(left, top, 0.5f * (zn + zf), 1.0f);
+		const TVector4 rightBottom = proj * TVector4(right, bottom, 0.5f * (zn + zf), 1.0f);
+		const TVector4 center = proj * TVector4(0.5f * (left + right), 0.5f * (top + bottom), 0.5f * (zn + zf), 1.0f);
+
+		REQUIRE(CMathUtils::Abs(leftTop.x - (-1.0f)) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(leftTop.y - 1.0f) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(rightBottom.x - 1.0f) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(rightBottom.y - (-1.0f)) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(center.x) < 1e-4f);
+		REQUIRE(CMathUtils::Abs(center.y) < 1e-4f);
+	}
+
+	SECTION("TestOrthographicProj_DepthlessFlag_ProjectsAnyDepthToConstantZ")
+	{
+		const F32 zn = 0.1f;
+		const F32 zf = 100.5f;
+		const F32 expectedConstantZ = 0.5f * (zn + zf);
+
+		const TMatrix4 proj = OrthographicProj(-4.0f, 3.0f, 4.0f, -3.0f, zn, zf, 0.0f, 1.0f, -1.0f, true);
+
+		const F32 testDepths[] { zn, 0.5f * (zn + zf), zf, 10.0f };
+
+		for (F32 currZ : testDepths)
+		{
+			const TVector4 projected = proj * TVector4(0.5f, -0.25f, currZ, 1.0f);
+
+			REQUIRE(CMathUtils::Abs(projected.z - expectedConstantZ) < 1e-4f);
+			REQUIRE(CMathUtils::Abs(projected.w - 1.0f) < 1e-4f);
+			REQUIRE(CMathUtils::Abs(projected.x - (2.0f / 8.0f) * 0.5f) < 1e-4f);
+			REQUIRE(CMathUtils::Abs(projected.y - (-0.25f / 3.0f)) < 1e-4f);
+		}
+	}
+}

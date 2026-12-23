@@ -137,6 +137,7 @@ namespace TDEngine2
 
 		const F32 graphicsCtxPositiveZAxisDirection = mpGraphicsContext->GetPositiveZAxisDirection();
 		const F32 ndcZmin = mpGraphicsContext->GetContextInfo().mNDCBox.min.z;
+		const F32 aspect = mpWindowSystem->GetWidth() / static_cast<F32>(mpWindowSystem->GetHeight());
 
 		CEntity* pCurrEntity = nullptr;
 
@@ -161,6 +162,9 @@ namespace TDEngine2
 			{
 				case E_CAMERA_PROJECTION_TYPE::ORTHOGRAPHIC:
 					{
+						/// \note The viewport's aspect ratio defines the horizontal extent, the height is kept as the base size
+						cameraData.mParams.x = cameraData.mParams.y * aspect;
+
 						const TVector2 halfSizes = 0.5f * cameraData.mParams;
 
 						cameraData.mProjMatrix = mpGraphicsContext->CalcOrthographicMatrix(-halfSizes.x, halfSizes.y, halfSizes.x, -halfSizes.y,
@@ -169,8 +173,6 @@ namespace TDEngine2
 					break;
 				case E_CAMERA_PROJECTION_TYPE::PERSPECTIVE:
 					{
-						const F32 aspect = mpWindowSystem->GetWidth() / static_cast<F32>(mpWindowSystem->GetHeight());
-
 						cameraData.mParams.y = aspect;
 						cameraData.mProjMatrix = mpGraphicsContext->CalcPerspectiveMatrix(cameraData.mParams.x, aspect, cameraData.mZNear, cameraData.mZFar);
 					}
