@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.6.37] 2026-12-23
+## [0.6.37] 2026-12-24
 
 ### Added
 
@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **OrthographicProj** with the `isDepthless` flag now projects vertices onto a constant Z value instead of scaling the input depth.
 
 - Orthographic cameras now derive their horizontal extent from the height and the viewport's aspect ratio, which fixes image stretching after window resizing.
+
+- Skybox shaders now build clip-space positions with a fixed projection independent of the camera's projection type and scale, which fixes a black skybox with orthographic cameras.
 
 ## [0.6.36] 2026-11-12
 
