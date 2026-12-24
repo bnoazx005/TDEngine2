@@ -251,7 +251,16 @@ TEST_CASE("CComponentManager Tests")
 		REQUIRE(pComponentManager->CreateComponent<CTestComponent>(entity1Id));
 		REQUIRE(pComponentManager->CreateComponent<CTest2Component>(entity2Id));
 
-		auto&& entities = pComponentManager->FindEntitiesWithAny({ CTestComponent::GetTypeId(), CTest2Component::GetTypeId() });
-		REQUIRE((entities.size() == 2 && entities[0] == entity1Id && entities[1] == entity2Id));
+		auto entities = pComponentManager->FindEntitiesWithAny({ CTestComponent::GetTypeId(), CTest2Component::GetTypeId() });
+		REQUIRE(entities.size() == 2);
+
+		// order of entities within entities array is indetermined and depends on compiler
+		std::sort(entities.begin(), entities.end(), [](TEntityId lhs, TEntityId rhs)
+			{
+				return static_cast<U32>(lhs) < static_cast<U32>(rhs);
+			});
+
+		REQUIRE(entities[0] == entity1Id);
+		REQUIRE(entities[1] == entity2Id);
 	}
 }
