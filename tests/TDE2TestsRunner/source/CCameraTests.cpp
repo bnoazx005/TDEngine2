@@ -40,6 +40,12 @@ namespace
 
 		return maxDiff;
 	}
+
+	F32 MaxAbsColorDiff(const TColor32F& lcolor, const TColor32F& rcolor)
+	{
+		return (std::max)((std::max)(CMathUtils::Abs(lcolor.r - rcolor.r), CMathUtils::Abs(lcolor.g - rcolor.g)),
+			CMathUtils::Abs(lcolor.b - rcolor.b));
+	}
 }
 
 TDE2_TEST_FIXTURE("CameraFrustumTests")
@@ -505,7 +511,14 @@ TDE2_TEST_FIXTURE("CameraFrustumTests")
 		static CEntity* pSkydomeEntity = nullptr;
 		static CEntity* pLightEntity = nullptr;
 		static CCamera* pCamera = nullptr;
+		static CTransform* pCameraTransform = nullptr;
 		static TCameraComponentData originalCameraData{};
+		static TVector3 originalPosition;
+		static TQuaternion originalRotation;
+		static U32 width = 0;
+		static U32 height = 0;
+		static TColor32F bottomCenterColor{};
+		static TColor32F bottomLeftColor{};
 
 		pTestCase->ExecuteAction([&]
 		{
@@ -528,22 +541,69 @@ TDE2_TEST_FIXTURE("CameraFrustumTests")
 			TDE2_TEST_IS_TRUE(pCameraEntity);
 
 			pCamera = pCameraEntity ? pCameraEntity->GetComponent<CCamera>() : nullptr;
-			TDE2_TEST_IS_TRUE(pCamera);
+			pCameraTransform = pCameraEntity ? pCameraEntity->GetComponent<CTransform>() : nullptr;
+			TDE2_TEST_IS_TRUE(pCamera && pCameraTransform);
+
+			if (!pCamera || !pCameraTransform)
+			{
+				return;
+			}
+
+			originalCameraData = pCamera->GetData();
+			originalPosition = pCameraTransform->GetPosition();
+			originalRotation = pCameraTransform->GetRotation();
+
+			// \note Place the camera at the center of the skydome to cover the degenerate clipping case
+			pCameraTransform->SetPosition(ZeroVector3);
+			pCameraTransform->SetRotation(UnitQuaternion);
+
+			pCamera->GetData().mType   = E_CAMERA_PROJECTION_TYPE::PERSPECTIVE;
+			pCamera->GetData().mParams = TVector2(CMathConstants::Pi * 0.5f, 1.0f);
+
+			width = pWindowSystem->GetWidth();
+			height = pWindowSystem->GetHeight();
+		});
+
+		pTestCase->Wait(5.0f);
+
+		pTestCase->ExecuteAction([&]
+		{
+			TDE2_TEST_IS_TRUE(PackColor32F(CTestContext::Get()->GetFrameBufferPixel(35, 35)) != 0x000000ff);
+
+			// \note The skydome color should be invariant to yaw when the sun direction is vertical
+			bottomCenterColor = CTestContext::Get()->GetFrameBufferPixel(width / 2, height / 4);
+			bottomLeftColor = CTestContext::Get()->GetFrameBufferPixel(width / 8, height / 8);
+
+			pCameraTransform->SetRotation(TQuaternion(TVector3(0.0f, 0.02f, 0.0f)));
+		});
+
+		pTestCase->WaitForNextFrame();
+
+		pTestCase->ExecuteAction([&]
+		{
+			const TColor32F rotatedBottomCenterColor = CTestContext::Get()->GetFrameBufferPixel(width / 2, height / 4);
+			const TColor32F rotatedBottomLeftColor = CTestContext::Get()->GetFrameBufferPixel(width / 8, height / 8);
+
+			TDE2_TEST_IS_TRUE(MaxAbsColorDiff(bottomCenterColor, rotatedBottomCenterColor) < 0.05f);
+			TDE2_TEST_IS_TRUE(MaxAbsColorDiff(bottomLeftColor, rotatedBottomLeftColor) < 0.05f);
 
 			if (!pCamera)
 			{
 				return;
 			}
 
-			originalCameraData = pCamera->GetData();
+			IEngineCore* pEngineCore = CTestContext::Get()->GetEngineCore();
+			auto pWindowSystem = pEngineCore->GetSubsystem<IWindowSystem>();
 
 			const F32 aspect = pWindowSystem->GetWidth() / static_cast<F32>(pWindowSystem->GetHeight());
+
+			pCameraTransform->SetRotation(UnitQuaternion);
 
 			pCamera->GetData().mType   = E_CAMERA_PROJECTION_TYPE::ORTHOGRAPHIC;
 			pCamera->GetData().mParams = TVector2(8.0f * aspect, 8.0f);
 		});
 
-		pTestCase->Wait(5.0f);
+		pTestCase->WaitForNextFrame();
 
 		pTestCase->ExecuteAction([&]
 		{
@@ -585,6 +645,12 @@ TDE2_TEST_FIXTURE("CameraFrustumTests")
 			if (pCamera)
 			{
 				pCamera->GetData() = originalCameraData;
+			}
+
+			if (pCameraTransform)
+			{
+				pCameraTransform->SetPosition(originalPosition);
+				pCameraTransform->SetRotation(originalRotation);
 			}
 		});
 	}

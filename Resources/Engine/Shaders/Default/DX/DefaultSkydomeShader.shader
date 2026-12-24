@@ -35,8 +35,12 @@ VertexOut mainVS(uint vertexId : SV_VertexID)
 	// \note Skydome is independent of camera's projection type and scale. Use a fixed perspective projection instead.
 	float aspect = ProjMat[1][1] / ProjMat[0][0];
 
+	// \note Clip against a small positive near plane to avoid degenerate primitives with w == 0 when skydome vertices lie on the camera plane.
+	const float nearPlaneOffset = 1e-3f;
+	float clipW = viewPos.z;
+
 	output.mWorldPos = pos;
-	output.mPos = float4(viewPos.x / aspect, viewPos.y, viewPos.z, viewPos.z).xyww;
+	output.mPos = float4(viewPos.x / aspect, viewPos.y, clipW - nearPlaneOffset, clipW);
 	output.mUV  = HAS_TEXCOORDS0 ? GetVertTexCoords(vertexId, StartVertexOffset, StartIndexOffset).xyz : float3(0.0, 0.0, 0.0);
 
 	return output;
@@ -90,8 +94,10 @@ CBUFFER_SECTION_EX(Parameters, 4)
 CBUFFER_ENDSECTION
 
 
-float4 mainPS(VertexOut input): SV_TARGET0
+float4 mainPS(VertexOut input, out float depth : SV_Depth): SV_TARGET0
 {	
+	depth = 1.0f;
+
 	float3 viewDir = normalize(input.mWorldPos.xyz);
 
     // Calculate the view-zenith and sun-zenith angles.

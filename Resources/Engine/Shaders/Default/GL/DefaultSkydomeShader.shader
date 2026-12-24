@@ -25,9 +25,13 @@ void main(void)
 	// \note Skydome is independent of camera's projection type and scale. Use a fixed perspective projection instead.
 	float aspect = ProjMat[1][1] / ProjMat[0][0];
 
+	// \note Clip against a small positive near plane to avoid degenerate primitives with w == 0 when skydome vertices lie on the camera plane.
+	const float nearPlaneOffset = 1e-3;
+	float clipW = viewPos.z;
+
 	VertWorldPos = inPos.xyz;
 
-	gl_Position = vec4(viewPos.x / aspect, viewPos.y, viewPos.z, viewPos.z);
+	gl_Position = vec4(viewPos.x / aspect, viewPos.y, clipW - nearPlaneOffset, clipW);
 	VertOutUV = inPos.xyz;
 }
 
@@ -87,6 +91,8 @@ CBUFFER_ENDSECTION
 
 void main(void)
 {
+	gl_FragDepth = 1.0;
+
 	vec3 viewDir = normalize(VertWorldPos);
 
     // Calculate the view-zenith and sun-zenith angles.

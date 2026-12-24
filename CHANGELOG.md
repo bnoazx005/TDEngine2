@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Skybox and skydome shaders now build clip-space positions with a fixed projection independent of the camera's projection type and scale, which fixes a black sky with orthographic cameras.
 
+- Skydome clipping artifacts that appeared when the camera was positioned on the mesh symmetry planes were fixed for DX and GL shaders.
+
 ## [0.6.36] 2026-11-12
 
 ### Added
