@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An initial orthographic camera projection support for an editor camera was provided. 
 
+- A directory .agents was included into the project root with a new skill to use Renderdoc to analyze graphics.
+
 ### Changed
 
 - The editor camera's inspector now exposes only the height for orthographic projection, the width is derived from the viewport's aspect ratio.
