@@ -499,6 +499,95 @@ TDE2_TEST_FIXTURE("CameraFrustumTests")
 			}
 		});
 	}
+
+	TDE2_TEST_CASE("TestRenderSmoke_OrthographicCameraWithChangedExtents_SkydomeIsStillRendered")
+	{
+		static CEntity* pSkydomeEntity = nullptr;
+		static CEntity* pLightEntity = nullptr;
+		static CCamera* pCamera = nullptr;
+		static TCameraComponentData originalCameraData{};
+
+		pTestCase->ExecuteAction([&]
+		{
+			IEngineCore* pEngineCore = CTestContext::Get()->GetEngineCore();
+			auto pWindowSystem = pEngineCore->GetSubsystem<IWindowSystem>();
+			auto pSceneManager = pEngineCore->GetSubsystem<ISceneManager>();
+			auto pWorld = pSceneManager->GetWorld();
+			auto pMainScene = pSceneManager->GetScene(MainScene).Get();
+
+			TDE2_TEST_IS_TRUE(pMainScene);
+
+			pSkydomeEntity = pMainScene->CreateSkydome(pEngineCore->GetSubsystem<IResourceManager>().Get(), "DefaultResources/Materials/DefaultSkydome.material");
+			TDE2_TEST_IS_TRUE(pSkydomeEntity);
+
+			// \note The LUT-based skydome needs a sun light to produce non-black output
+			pLightEntity = pMainScene->CreateDirectionalLight(TColorUtils::mWhite, 1.0f, TVector3(0.0f, -1.0f, 0.0f));
+			TDE2_TEST_IS_TRUE(pLightEntity);
+
+			CEntity* pCameraEntity = GetActiveCameraEntity(pWorld.Get());
+			TDE2_TEST_IS_TRUE(pCameraEntity);
+
+			pCamera = pCameraEntity ? pCameraEntity->GetComponent<CCamera>() : nullptr;
+			TDE2_TEST_IS_TRUE(pCamera);
+
+			if (!pCamera)
+			{
+				return;
+			}
+
+			originalCameraData = pCamera->GetData();
+
+			const F32 aspect = pWindowSystem->GetWidth() / static_cast<F32>(pWindowSystem->GetHeight());
+
+			pCamera->GetData().mType   = E_CAMERA_PROJECTION_TYPE::ORTHOGRAPHIC;
+			pCamera->GetData().mParams = TVector2(8.0f * aspect, 8.0f);
+		});
+
+		pTestCase->Wait(5.0f);
+
+		pTestCase->ExecuteAction([&]
+		{
+			TDE2_TEST_IS_TRUE(PackColor32F(CTestContext::Get()->GetFrameBufferPixel(35, 35)) != 0x000000ff);
+
+			if (!pCamera)
+			{
+				return;
+			}
+
+			IEngineCore* pEngineCore = CTestContext::Get()->GetEngineCore();
+			auto pWindowSystem = pEngineCore->GetSubsystem<IWindowSystem>();
+
+			const F32 aspect = pWindowSystem->GetWidth() / static_cast<F32>(pWindowSystem->GetHeight());
+
+			pCamera->GetData().mParams = TVector2(4.0f * aspect, 4.0f);
+		});
+
+		pTestCase->WaitForNextFrame();
+
+		pTestCase->ExecuteAction([&]
+		{
+			TDE2_TEST_IS_TRUE(PackColor32F(CTestContext::Get()->GetFrameBufferPixel(35, 35)) != 0x000000ff);
+
+			IEngineCore* pEngineCore = CTestContext::Get()->GetEngineCore();
+			auto pSceneManager = pEngineCore->GetSubsystem<ISceneManager>();
+			auto pMainScene = pSceneManager->GetScene(MainScene).Get();
+
+			if (pSkydomeEntity)
+			{
+				TDE2_TEST_IS_TRUE(RC_OK == pMainScene->RemoveEntity(pSkydomeEntity->GetId()));
+			}
+
+			if (pLightEntity)
+			{
+				TDE2_TEST_IS_TRUE(RC_OK == pMainScene->RemoveEntity(pLightEntity->GetId()));
+			}
+
+			if (pCamera)
+			{
+				pCamera->GetData() = originalCameraData;
+			}
+		});
+	}
 }
 
 #endif

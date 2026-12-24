@@ -20,10 +20,14 @@ void main(void)
 	viewMat[3][1] = 0.0;
 	viewMat[3][2] = 0.0;
 
-	vec4 pos = ProjMat * viewMat * inPos;
+	vec4 viewPos = viewMat * inPos;
+
+	// \note Skydome is independent of camera's projection type and scale. Use a fixed perspective projection instead.
+	float aspect = ProjMat[1][1] / ProjMat[0][0];
+
 	VertWorldPos = inPos.xyz;
 
-	gl_Position = pos.xyww;
+	gl_Position = vec4(viewPos.x / aspect, viewPos.y, viewPos.z, viewPos.z);
 	VertOutUV = inPos.xyz;
 }
 

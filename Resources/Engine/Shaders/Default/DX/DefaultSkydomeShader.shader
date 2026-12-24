@@ -29,10 +29,14 @@ VertexOut mainVS(uint vertexId : SV_VertexID)
 	float4x4 transformedView = ViewMat;
 	transformedView._14_24_34 = 0.0f;
 
-    float4 pos = GetVertPos(vertexId, StartVertexOffset, StartIndexOffset);
+	float4 pos = GetVertPos(vertexId, StartVertexOffset, StartIndexOffset);
+	float4 viewPos = mul(transformedView, pos);
+
+	// \note Skydome is independent of camera's projection type and scale. Use a fixed perspective projection instead.
+	float aspect = ProjMat[1][1] / ProjMat[0][0];
 
 	output.mWorldPos = pos;
-	output.mPos = mul(mul(ProjMat, transformedView), pos).xyww;
+	output.mPos = float4(viewPos.x / aspect, viewPos.y, viewPos.z, viewPos.z).xyww;
 	output.mUV  = HAS_TEXCOORDS0 ? GetVertTexCoords(vertexId, StartVertexOffset, StartIndexOffset).xyz : float3(0.0, 0.0, 0.0);
 
 	return output;

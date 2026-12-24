@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Orthographic cameras now derive their horizontal extent from the height and the viewport's aspect ratio, which fixes image stretching after window resizing.
 
-- Skybox shaders now build clip-space positions with a fixed projection independent of the camera's projection type and scale, which fixes a black skybox with orthographic cameras.
+- Skybox and skydome shaders now build clip-space positions with a fixed projection independent of the camera's projection type and scale, which fixes a black sky with orthographic cameras.
 
 ## [0.6.36] 2026-11-12
 
