@@ -126,10 +126,13 @@ namespace TDEngine2
 		{
 			const auto& editorCameraSettings = CEditorSettings::Get()->mCameraSettings;
 
+			const bool isPerspectiveCamera = editorCameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE;
+			const F32 aspect = static_cast<F32>(pWindowSystem->GetWidth() / pWindowSystem->GetHeight());
+
 			CEntity* pEditorCamera = pMainScene->CreateEditorCamera(
 				editorCameraSettings.mType, 
-				editorCameraSettings.mParams.x, 
-				editorCameraSettings.mType == E_CAMERA_PROJECTION_TYPE::PERSPECTIVE ? static_cast<F32>(pWindowSystem->GetWidth() / pWindowSystem->GetHeight()) : editorCameraSettings.mParams.y);
+				isPerspectiveCamera ? editorCameraSettings.mFov : editorCameraSettings.mOrthoSize * aspect,
+				isPerspectiveCamera ? aspect : editorCameraSettings.mOrthoSize);
 
 			if (auto pCamerasContextEntity = pWorld->FindEntity(pWorld->FindEntityWithUniqueComponent<CCamerasContextComponent>()))
 			{

@@ -333,7 +333,7 @@ namespace TDEngine2
 
 
 	template <typename T>
-	struct TDeserializer<T, std::enable_if_t<std::is_enum_v<T>&& Meta::HasMetaData<T>::value>>
+	struct TDeserializer<T, std::enable_if_t<std::is_enum_v<T> && Meta::HasMetaData<T>::value>>
 	{
 		static TResult<T> Deserialize(IArchiveReader* pReader, const std::string& name)
 		{

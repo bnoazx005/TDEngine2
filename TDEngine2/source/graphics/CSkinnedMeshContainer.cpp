@@ -1,6 +1,7 @@
 #include "../../include/graphics/CSkinnedMeshContainer.h"
 #include "../../include/graphics/IMaterial.h"
 #define META_EXPORT_ECS_SECTION
+#define META_EXPORT_GRAPHICS_SECTION
 #include "../../include/metadata.h"
 
 

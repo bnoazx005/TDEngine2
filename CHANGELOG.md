@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A directory .agents was included into the project root with a new skill to use Renderdoc to analyze graphics.
 
+- **CEditorSettings** now implements **ISerializable** and supports reflection-based serialization/deserialization of editor settings through Load/Save methods.
+
 ### Changed
 
 - The editor camera's inspector now exposes only the height for orthographic projection, the width is derived from the viewport's aspect ratio.

@@ -6,6 +6,7 @@
 #include <array>
 #include "deferOperation.hpp"
 #define META_EXPORT_ECS_SECTION
+#define META_EXPORT_GRAPHICS_SECTION
 #include "../../../include/metadata.h"
 
 
